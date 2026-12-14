@@ -153,12 +153,6 @@ const toTimestamp = (value) => {
   return Number.isFinite(t) ? t : NaN;
 };
 
-const formatShortDate = (value) =>
-  new Date(value).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-  });
-
 const formatLongDate = (value) =>
   new Date(value).toLocaleDateString(undefined, {
     year: "numeric",
@@ -625,17 +619,34 @@ const NetWorthGraph = ({ networths }) => {
         break;
       case "overview":
       default:
-        series = [
-          netWorthSeries,
-          grossWorthSeries,
-          totalAssetsSeries,
-          liabilitiesLine,
-        ];
+        series = [netWorthSeries, totalAssetsSeries, liabilitiesLine];
         break;
     }
 
     const zeroBased =
       view === "assets" || view === "change" || view === "drawdown";
+
+    // A compact "$34k" axis is unreadable when the whole series sits
+    // between $33.6k and $33.9k, so use full dollars for smaller values.
+    const seriesValues = series.flatMap((item) =>
+      item.data.map((datum) => {
+        if (Array.isArray(datum)) return datum[1];
+        if (datum && typeof datum === "object" && Array.isArray(datum.value)) {
+          return datum.value[1];
+        }
+        return datum;
+      })
+    );
+
+    const largestValue = seriesValues.reduce((max, value) => {
+      const n = Math.abs(Number(value));
+      return Number.isFinite(n) ? Math.max(max, n) : max;
+    }, 0);
+
+    const axisValueFormatter =
+      largestValue > 0 && largestValue < 100_000
+        ? (value) => money.format(value)
+        : compactMoney;
 
     const tooltipFormatter = (params) => {
       if (!Array.isArray(params) || !params.length) return "";
@@ -808,7 +819,7 @@ const NetWorthGraph = ({ networths }) => {
         axisLabel: {
           color: COLORS.axisText,
           fontSize: 11,
-          formatter: compactMoney,
+          formatter: axisValueFormatter,
         },
         splitLine: { lineStyle: { color: COLORS.grid } },
       },
@@ -989,7 +1000,7 @@ const NetWorthGraph = ({ networths }) => {
               </span>
               <span className="stat-sub">
                 Gross {money.format(period.last.grossworth)} ·{" "}
-                {formatShortDate(period.last.ts)}
+                {formatLongDate(period.last.ts)}
               </span>
             </div>
 
@@ -1006,9 +1017,9 @@ const NetWorthGraph = ({ networths }) => {
               </span>
               <span className="stat-sub">
                 {period.maxDrawdown < 0
-                  ? `${period.maxDrawdownPct.toFixed(1)}% · ${formatShortDate(
+                  ? `${period.maxDrawdownPct.toFixed(1)}% · ${formatLongDate(
                       period.drawdownPeak.ts
-                    )} → ${formatShortDate(period.drawdownTrough.ts)}`
+                    )} → ${formatLongDate(period.drawdownTrough.ts)}`
                   : "No decline from a peak"}
               </span>
             </div>
@@ -1026,7 +1037,7 @@ const NetWorthGraph = ({ networths }) => {
               </span>
               <span className="stat-sub">
                 {period.worst
-                  ? `on ${formatShortDate(period.worst.row.ts)}`
+                  ? `on ${formatLongDate(period.worst.row.ts)}`
                   : "Needs at least two snapshots"}
               </span>
             </div>
@@ -1039,11 +1050,11 @@ const NetWorthGraph = ({ networths }) => {
             </span>
             <span>
               High {money.format(period.high.networth)} (
-              {formatShortDate(period.high.ts)})
+              {formatLongDate(period.high.ts)})
             </span>
             <span>
               Low {money.format(period.low.networth)} (
-              {formatShortDate(period.low.ts)})
+              {formatLongDate(period.low.ts)})
             </span>
             {zoomWindow && (
               <button
