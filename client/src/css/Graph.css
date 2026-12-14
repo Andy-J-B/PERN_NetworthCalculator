@@ -1,80 +1,386 @@
 /* ---------------------------------------------------------------
-   client/src/css/Graph.css – styling for the new multi‑view chart
+   client/src/css/Graph.css – interactive financial dashboard
    --------------------------------------------------------------- */
 
 .networth-graph {
   background: #fff;
-  padding: 1rem 1.5rem;
-  border-radius: 10px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
+  padding: 1.25rem 1.5rem 1rem;
+  border-radius: 12px;
+  border: 1px solid #eef2f6;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
 }
 
-/* Title spacing */
-.networth-graph h3,
-.networth-graph h4 {
-  margin: 0 0 0.8rem;
-  font-weight: 600;
+.networth-graph h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 650;
+  color: #1f2d3d;
+}
+
+.graph-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.graph-sub {
+  margin: 0.2rem 0 0;
+  color: #64748b;
+  font-size: 0.85rem;
 }
 
 /* ---------------------------------------------------------------
-   View selector – a row of small toggle buttons
+   View selector
    --------------------------------------------------------------- */
 .view-selector {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-bottom: 1rem;
+  gap: 0.4rem;
+  margin-bottom: 0.9rem;
 }
 
 .view-btn {
-  background: #ecf0f1;
-  border: 1px solid #bdc3c7;
-  color: #2c3e50;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #334155;
   padding: 6px 12px;
-  font-size: 0.9rem;
-  border-radius: 5px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  border-radius: 999px;
   cursor: pointer;
   transition:
-    background 0.2s,
-    border-color 0.2s;
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .view-btn:hover {
-  background: #d0d7de;
-  border-color: #95a5a6;
+  background: #e2e8f0;
+  border-color: #cbd5e1;
 }
 
 .view-btn.active {
+  background: #2c3e50;
+  border-color: #2c3e50;
+  color: #fff;
+}
+
+.view-btn:focus-visible,
+.range-btn:focus-visible,
+.zoom-chip:focus-visible {
+  outline: 2px solid #27ae60;
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------
+   Date range toolbar
+   --------------------------------------------------------------- */
+.graph-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.9rem;
+  background: #f8fafc;
+  border: 1px solid #eef2f6;
+  border-radius: 10px;
+}
+
+.range-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.range-btn {
+  background: #fff;
+  border: 1px solid #d7e0e8;
+  color: #475569;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.range-btn:hover {
+  background: #eef4f1;
+  border-color: #b7d7c5;
+}
+
+.range-btn.active {
   background: #27ae60;
   border-color: #219150;
   color: #fff;
 }
 
+.date-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.date-range label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #64748b;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.date-range input[type="date"] {
+  padding: 4px 6px;
+  border: 1px solid #d7e0e8;
+  border-radius: 6px;
+  background: #fff;
+  color: #1f2d3d;
+  font-size: 0.8rem;
+  font-family: inherit;
+}
+
+.date-range input[type="date"]:focus {
+  outline: 2px solid #27ae60;
+  outline-offset: 1px;
+  border-color: #27ae60;
+}
+
 /* ---------------------------------------------------------------
-   Summary stats (shown below the chart)
+   Chart canvas
    --------------------------------------------------------------- */
-.summary-stats p {
-  margin: 0.3rem 0;
-  font-size: 0.95rem;
+.echart-canvas {
+  width: 100%;
+}
+
+.chart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 320px;
+  padding: 1rem;
+  text-align: center;
+  color: #64748b;
+  background: #fbfdfe;
+  border: 1px dashed #dbe4ec;
+  border-radius: 10px;
+}
+
+.chart-empty p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* ---------------------------------------------------------------
+   Period summary
+   --------------------------------------------------------------- */
+.period-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.9rem;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.7rem 0.8rem;
+  background: #fbfdfe;
+  border: 1px solid #eef2f6;
+  border-radius: 10px;
+}
+
+.stat-label {
+  color: #64748b;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.stat-value {
+  color: #1f2d3d;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.stat-value.pos {
+  color: #16a34a;
+}
+
+.stat-value.neg {
+  color: #dc2626;
+}
+
+.stat-sub {
+  color: #7b8794;
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+.period-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
+  margin-top: 0.6rem;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.zoom-chip {
+  padding: 2px 8px;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.zoom-chip:hover {
+  background: #dbeafe;
+}
+
+/* ---------------------------------------------------------------
+   Latest snapshot strip + hints
+   --------------------------------------------------------------- */
+.latest-snapshot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  margin-top: 0.9rem;
+  padding-top: 0.8rem;
+  border-top: 1px dashed #e2e8f0;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.latest-snapshot strong {
+  color: #334155;
+  font-weight: 600;
+}
+
+.graph-hint {
+  margin: 0.45rem 0 0;
+  color: #94a3b8;
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+
+/* ---------------------------------------------------------------
+   Custom ECharts tooltip
+   --------------------------------------------------------------- */
+.nw-tooltip {
+  min-width: 190px;
+  padding: 10px 12px;
+}
+
+.nw-tooltip-date {
+  margin-bottom: 6px;
+  color: #1f2d3d;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.nw-tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 1px 0;
+  font-size: 0.8rem;
+}
+
+.nw-tooltip-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.nw-tooltip-name {
+  flex: 1;
+  color: #475569;
+}
+
+.nw-tooltip-value {
+  color: #1f2d3d;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.nw-tooltip-foot {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #eef2f6;
+  color: #64748b;
+  font-size: 0.75rem;
+}
+
+.nw-pos {
+  color: #16a34a;
+}
+
+.nw-neg {
+  color: #dc2626;
 }
 
 /* ---------------------------------------------------------------
    Placeholder when there isn’t enough data
    --------------------------------------------------------------- */
 .graph-placeholder {
-  text-align: center;
+  margin: 2rem 0;
   color: #777;
   font-style: italic;
-  margin: 2rem 0;
+  text-align: center;
 }
 
 /* ---------------------------------------------------------------
    Responsive tweaks
    --------------------------------------------------------------- */
-@media (max-width: 600px) {
-  .view-selector {
+@media (max-width: 700px) {
+  .networth-graph {
+    padding: 0.9rem;
+  }
+
+  .graph-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .range-presets {
     justify-content: center;
   }
+
+  .date-range {
+    justify-content: space-between;
+  }
+
+  .period-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .period-stats {
+    grid-template-columns: 1fr;
+  }
+
   .view-btn {
     flex: 1 1 45%;
     text-align: center;
